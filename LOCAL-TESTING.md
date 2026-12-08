@@ -1,33 +1,30 @@
-# Prunity Audio — Local website testing
+# Prunity Audio website
 
-This is a static website. No npm, build step, or internet connection is needed to preview it.
+The site is static HTML, CSS and JavaScript. Keep the website files and assets together. The existing CNAME points to prunityaudio.com.
 
-## Preview
+## Preview locally
 
-1. Extract the ZIP archive.
-2. Open `prunity-website/index.html` in Chrome, Firefox, Safari, or Edge.
-3. Scroll to **Hear the difference** and press play on either recording.
-4. Alternatively, in the `prunity-website` folder, run `python -m http.server 8000` then visit `http://localhost:8000`.
+Open index.html, or run the following from the folder containing index.html and visit http://localhost:8000.
 
-## Included assets
+```sh
+python -m http.server 8000
+```
 
-- `assets/audio/speech_chewing_gum_005.wav`: original six-second speech + chewing sample.
-- `assets/audio/speech_chewing_gum_clean.wav`: matching six-second processed sample.
-- `assets/screenshots/home.png`: filtering controls.
-- `assets/screenshots/voice.png`: voice recording / enrollment screen.
-- `assets/screenshots/soundscapes.png`: selection and mixing of soundscapes.
+The two six-second recordings in the audio demo play only on request. Starting one pauses the other. The App Store buttons link directly to Prunity Audio.
 
-The audio players are linked directly to these recordings, with a **content warning for speech and chewing sounds** before them. Playback is user-initiated. Beginning playback on one player pauses the other.
+## Contact and newsletter
 
-## Before you publish
+The website is configured for the existing prunity-audio Supabase project. Its database setup has already been applied. The site uses a browser-safe publishable key.
 
-- Replace the `iosUrl` empty string in `site.js` with your verified public TestFlight or App Store link. Until then, the iOS button opens a request email.
-- Verify that `farnaz@prunityaudio.com` is the business email you want to display. It appears in the final section and footer and is also used in early-access email links.
-- Ensure you have permission to publish and distribute both recordings and any voice content included in the demo.
-- Confirm all early-access feature wording still matches the production build.
+- In the Supabase dashboard, open Table Editor, select the **prunity_website** schema, and open **messages** to read contact messages and reply using their email addresses.
+- In the same schema, **newsletter_subscribers** holds opted-in email addresses, signup dates and consent. The contact checkbox starts unchecked. Visitors can also subscribe without sending a message.
+- Use the subscriber list with your mailing tool. Honour unsubscribe requests there and in the stored list. The website collects signups; your mailing tool handles newsletter delivery.
+- Publish the supplied files to the current website host to make this design and the direct forms available at the custom domain.
 
-## Performance citations and caveats
+To reproduce this setup in a separate Supabase project, run supabase/website.sql in its SQL Editor, then set the new project URL and browser-safe publishable key in website-config.js. With those settings empty, the forms open a draft addressed to farnaz@prunityaudio.com for the visitor to send. In that mode the team processes newsletter requests received by email.
 
-- **Own-voice model:** median **41.6 dB registered-speaker suppression** measured on your `speaker_only` set. This is NOT measured in everyday app use or a multi-speaker setting.
-- **DeepFilterNet3:** CBAK **3.61 / 5**, STOI **0.944**, PESQ **3.17**, from the original model research (Schröter et al., INTERSPEECH 2023) on the VoiceBank+DEMAND test set: https://arxiv.org/abs/2305.08227 . CBAK is a background-noise *quality* rating, NOT a measured number of dB of noise reduction. These numbers are not end-to-end Prunity metrics or specific to chewing.
-- Early **$1 payments** indicate willingness to pay; **letters of intent** are not guaranteed orders.
+The SQL adds only website-specific tables and a submission function. The public submission function stores a message and its optional newsletter signup in one transaction. Website visitors cannot query or edit the tables. Repeated signups for the same email are deduplicated. When the site cannot confirm a submission, it keeps the visitor's text available for retry or email.
+
+## Quick checks
+
+Use a test address to send a message with the checkbox off, a message with it on, and a newsletter-only request. Confirm two messages and one subscriber for the opted-in email. Repeating a newsletter-only request for the same address should keep one subscriber record.
